@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="icon" type="image/png" href="icon.png">
+
+    <meta charset="UTF-8">
+    <title>Мой Aereis — Плавные анимации</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background: radial-gradient(circle at center, #353847 0%, #1e2029 100%);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            font-family: sans-serif;
+            user-select: none;
+            touch-action: none;
+        }
+
+        #pet-container {
+            position: absolute;
+            bottom: 95px;
+            left: 50%;
+            width: 450px;
+            height: 450px;
+            transform: translateX(-50%);
+            transition: left 3s linear, bottom 1.6s ease-in-out;
+            pointer-events: none;
+        }
+
+        /* ТОЧНАЯ ЗОНА ПОГЛАЖИВАНИЯ (только тело, шея и голова) */
+        #pet-hitbox {
+            position: absolute;
+            left: 42%;
+            top: 32%;
+            width: 42%;
+            height: 42%;
+            border-radius: 50%;
+            pointer-events: auto;
+            cursor: grab;
+            z-index: 20;
+        }
+
+        #pet-rig {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform-origin: 58% 72%;
+        }
+
+        .layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+            transition: transform 0.7s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.25s ease-in-out;
+        }
+
+        .back-shadow {
+            filter: brightness(0.65);
+        }
+
+        #head-group {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform-origin: 72% 52%;
+            /* Сместили ось глубже в шею */
+            transition: transform 0.25s ease-out;
+            pointer-events: none;
+        }
+
+
+        /* ВЗМАХИ КРЫЛЬЕВ ОТ ОСНОВАНИЯ (ПЛЕЧА 68% 61%) */
+        @keyframes wingFlap {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            50% {
+                transform: rotate(-4deg);
+            }
+        }
+
+        @keyframes wingFly {
+
+            0%,
+            100% {
+                transform: rotate(-22deg);
+            }
+
+            50% {
+                transform: rotate(15deg);
+            }
+        }
+
+        #pet-container.flying .wing-front {
+            transform-origin: 68% 61%;
+            animation: wingFly 0.8s ease-in-out infinite !important;
+        }
+
+        #pet-container.flying .wing-back {
+            transform-origin: 68% 61%;
+            animation: wingFly 0.8s ease-in-out infinite 0.15s !important;
+        }
+
+        .wing-front {
+            transform-origin: 68% 61%;
+            animation: wingFlap 3.5s ease-in-out infinite !important;
+        }
+
+        .wing-back {
+            transform-origin: 68% 61%;
+            animation: wingFlap 3.5s ease-in-out infinite 0.15s !important;
+        }
+
+        .flying .wing-front {
+            animation: wingFly 0.85s ease-in-out infinite;
+        }
+
+        .flying .wing-back {
+            animation: wingFly 0.85s ease-in-out infinite 0.15s;
+        }
+
+        .flying .leg-bl,
+        .flying .leg-br {
+            transform: rotate(22deg);
+        }
+
+        .flying .leg-fl,
+        .flying .leg-fr {
+            transform: rotate(16deg);
+        }
+
+        #pet-container.flying .legs-stand {
+            opacity: 0;
+        }
+
+        #pet-container.flying .legs-lie {
+            opacity: 1;
+        }
+
+        /* Хвост */
+        @keyframes tailSway {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            50% {
+                transform: rotate(3deg);
+            }
+        }
+
+        .tail-group {
+            transform-origin: 50% 65%;
+            animation: tailSway 4s ease-in-out infinite;
+        }
+
+        /* Ухо */
+        @keyframes earTwitch {
+
+            0%,
+            92%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            96% {
+                transform: rotate(-6deg);
+            }
+        }
+
+        .head-detail {
+            transform-origin: 78% 42%;
+            animation: earTwitch 4.5s ease-in-out infinite;
+        }
+
+        /* Нимб */
+        @keyframes haloFloat {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        .halo {
+            animation: haloFloat 2.8s ease-in-out infinite;
+        }
+
+        /* ХОДЬБА (оставлена без изменений) */
+        @keyframes stepForward {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            25% {
+                transform: rotate(9deg);
+            }
+
+            75% {
+                transform: rotate(-9deg);
+            }
+        }
+
+        @keyframes stepBackward {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            25% {
+                transform: rotate(-9deg);
+            }
+
+            75% {
+                transform: rotate(9deg);
+            }
+        }
+
+        @keyframes bodyWalkBob {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        .leg-fl,
+        .leg-fr {
+            transform-origin: 69% 64%;
+        }
+
+        .leg-bl,
+        .leg-br {
+            transform-origin: 53% 65%;
+        }
+
+        .walking #pet-rig {
+            animation: bodyWalkBob 0.45s ease-in-out infinite;
+        }
+
+        .walking .leg-fr,
+        .walking .leg-bl {
+            animation: stepForward 0.9s ease-in-out infinite;
+        }
+
+        .walking .leg-fl,
+        .walking .leg-br {
+            animation: stepBackward 0.9s ease-in-out infinite;
+        }
+
+        /* ПЕРЕКЛЮЧЕНИЕ СПРАЙТОВ ЛАП ДЛЯ СИДЕНИЯ И ЛЕЖАНИЯ */
+        .legs-sit,
+        .legs-lie {
+            opacity: 0;
+        }
+
+
+        /* Поза сидя: прячем стоячие лапы, показываем сидячие и наклоняем спину */
+        #pet-container.sitting #pet-rig {
+            transform: translateY(26px) rotate(-24deg) !important;
+        }
+
+        #pet-container.sitting #head-group {
+            transform: rotate(15deg);
+        }
+
+        .sitting .legs-stand {
+            opacity: 0;
+        }
+
+        .sitting .legs-sit {
+            opacity: 1;
+        }
+
+
+        .sitting .legs-stand {
+            opacity: 0;
+        }
+
+        .sitting .legs-sit {
+            opacity: 1;
+        }
+
+        /* Поза лежа: прячем стоячие лапы, показываем лежачие и опускаем тело на землю */
+        .lying #pet-rig {
+            transform: translateY(38px) rotate(0deg);
+        }
+
+        .lying .legs-stand {
+            opacity: 0;
+        }
+
+        .lying .legs-lie {
+            opacity: 1;
+        }
+
+
+
+        /* Сердечки */
+        .heart {
+            position: fixed;
+            font-size: 20px;
+            pointer-events: none;
+            animation: floatUp 1.2s ease-out forwards;
+            z-index: 30;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0.8);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-65px) scale(1.3);
+            }
+        }
+
+        #status {
+            position: fixed;
+            top: 20px;
+            color: #fff;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 15px;
+        }
+
+        #controls {
+            position: fixed;
+            bottom: 20px;
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 10px 16px;
+            border-radius: 24px;
+        }
+
+        button {
+            background: #474b5e;
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #636982;
+        }
+
+        /* --- ДОРАБОТКА СИДЕНИЯ И ХВОСТА --- */
+        #pet-container.sitting #pet-rig {
+            transform: translateY(36px) rotate(-34deg) !important;
+        }
+
+        /* Общая группа шеи и головы */
+        #neck-head-group {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform-origin: 66% 52%;
+            transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+            pointer-events: none;
+        }
+
+        /* --- ПОЗА СИДЯ --- */
+        #pet-container.sitting #pet-rig {
+            transform: translateY(26px) rotate(-24deg) !important;
+        }
+
+        #pet-container.sitting .tail-group {
+            animation: none !important;
+            transform: rotate(24deg) translateY(-10px) !important;
+        }
+
+        #pet-container.sitting #head-group {
+            transform: rotate(28deg) !important;
+            /* Выравнивает взгляд прямо вперед */
+        }
+
+        /* --- ПОЗА ЛЕЖА --- */
+        #pet-container.lying #pet-rig {
+            transform: translateY(38px) rotate(0deg) !important;
+        }
+
+        #pet-container.lying .tail-group {
+            animation: none !important;
+            transform: rotate(8deg) translateY(-6px) !important;
+        }
+
+        #pet-container.lying #neck-head-group {
+            transform: rotate(14deg) translateY(4px) !important;
+            /* Грива не проваливается под пол */
+        }
+
+        #pet-container.lying #head-group {
+            transform: rotate(-10deg) !important;
+            /* Голова аккуратно лежит на уровне лап */
+        }
+
+
+        /* Поднимаем хвост при сидении, чтобы он лежал ровно по земле */
+        #pet-container.sitting .tail-group {
+            animation: none !important;
+            transform: rotate(45deg) translateY(-11px) !important;
+        }
+
+        /* Поднимаем хвост при лежании */
+        #pet-container.lying .tail-group {
+            animation: none !important;
+            transform: rotate(10deg) translateY(-3px) !important;
+        }
+
+        /* Общая группа шеи и головы (вращается от основания шеи у груди) */
+        #neck-head-group {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform-origin: 68% 62%;
+            transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+            pointer-events: none;
+        }
+
+        /* При сидении: компенсируем наклон тела (-34deg) и слегка наклоняем голову вниз (38deg) */
+        #pet-container.sitting #head-group {
+            transform: rotate(40deg) translateY(-24px) !important;
+        }
+
+        /* При лежании: наклоняем шею вперёд и опускаем голову ближе к полу */
+        #pet-container.lying #neck-head-group {
+            transform: rotate(30deg) translateY(-5px) !important;
+        }
+
+        #pet-container.lying #head-group {
+            transform: rotate(-16deg) translateY(8px) !important;
+            /* Выравниваем голову, чтобы подбородок лежал на полу */
+        }
+
+        /* --- ДОРАБОТКА ПОЗЫ ЛЕЖА: закрытые глаза и опущенные крылья --- */
+        #pet-container.lying #closed-eyes {
+            opacity: 1 !important;
+            /* Плотно закрывает глаза, когда лежит/спит */
+        }
+
+        #pet-container.lying .wing-front {
+            animation: none !important;
+            transform: rotate(18deg) translateY(8px) !important;
+            /* Опускает ближнее крыло вдоль спины */
+        }
+
+        #pet-container.lying .wing-back {
+            animation: none !important;
+            transform: rotate(14deg) translateY(6px) !important;
+            /* Опускает дальнее крыло */
+        }
+
+        /* --- ЖИВОЙ ФОН И ЛОКАЦИИ --- */
+        body {
+            transition: background 1.2s ease-in-out;
+        }
+
+        /* Тема 1: Ночь (звезды и светящиеся элементы смотрятся ярче всего) */
+        body.bg-night {
+            background: radial-gradient(circle at 75% 20%, #242b47 0%, #121524 60%, #090b12 100%);
+        }
+
+        /* Тема 2: Закат (теплые фиолетово-розовые тона под цвет крыльев) */
+        body.bg-sunset {
+            background: linear-gradient(180deg, #2d1f47 0%, #7a3b69 45%, #d97b66 85%, #2b1d2e 100%);
+        }
+
+        /* Тема 3: Высоко в облаках (идеально для полета) */
+        body.bg-sky {
+            background: linear-gradient(180deg, #1e4d7a 0%, #4a89bd 50%, #9ac7e8 100%);
+        }
+
+        /* Если положите свой рисунок bg.png в папку — он станет фоном по кнопке "Свой фон" */
+        body.bg-custom {
+            background: url('bg.png') center/cover no-repeat #1e2029;
+        }
+
+        /* Полоса земли под лапами персонажа */
+        #ground {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 115px;
+            background: linear-gradient(180deg, #1e2433 0%, #10131c 100%);
+            border-top: 2px solid rgba(255, 255, 255, 0.08);
+            z-index: 1;
+            transition: opacity 1s ease;
+        }
+
+        /* В режиме "Небо" земля уезжает вниз */
+        body.bg-sky #ground {
+            opacity: 0;
+        }
+
+        /* Мерцающие звезды на фоне */
+        .star {
+            position: fixed;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: scale(0.8);
+            }
+
+            50% {
+                opacity: 0.9;
+                transform: scale(1.2);
+            }
+        }
+
+        /* Кнопки смены фона в правом верхнем углу */
+        #bg-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 8px 12px;
+            border-radius: 20px;
+            z-index: 30;
+        }
+
+        #bg-controls button {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        /* Чтобы персонаж и кнопки всегда были поверх земли */
+        #pet-container {
+            z-index: 10;
+        }
+
+        #controls,
+        #status {
+            z-index: 30;
+        }
+
+        /* --- 3 ФОНА: НОЧЬ, ВЕЧЕР, ДЕНЬ --- */
+        body {
+            transition: background 1.2s ease-in-out;
+        }
+
+        body.bg-night {
+            background: radial-gradient(circle at 75% 20%, #242c4d 0%, #111526 55%, #070912 100%) !important;
+        }
+
+        body.bg-evening {
+            background: linear-gradient(180deg, #271a3d 0%, #7d3866 42%, #e8835c 78%, #361c2e 100%) !important;
+        }
+
+        body.bg-day {
+            background: linear-gradient(180deg, #3b9eff 0%, #82caff 50%, #d4f0ff 100%) !important;
+        }
+
+        #sky-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Звезды */
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        body.bg-evening .star {
+            opacity: 0.35;
+        }
+
+        body.bg-day .star {
+            display: none;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.25;
+                transform: scale(0.85);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.25);
+            }
+        }
+
+        /* Солнце и Луна */
+        #sun {
+            position: absolute;
+            top: 65px;
+            right: 14%;
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fffbe0 20%, #ffd54f 70%, rgba(255, 213, 79, 0) 100%);
+            box-shadow: 0 0 50px #ffeb3b;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        body.bg-day #sun {
+            opacity: 1;
+        }
+
+        #moon {
+            position: absolute;
+            top: 65px;
+            right: 14%;
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #f4f6ff;
+            box-shadow: 0 0 35px rgba(210, 225, 255, 0.7);
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        body.bg-night #moon {
+            opacity: 1;
+        }
+
+        /* Облака */
+        .cloud {
+            position: absolute;
+            border-radius: 50px;
+            filter: blur(1px);
+            opacity: 0;
+            transition: opacity 1s ease, background 1s ease;
+            animation: cloudMove linear infinite;
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+
+        .cloud::before {
+            width: 55%;
+            height: 140%;
+            top: -60%;
+            left: 15%;
+        }
+
+        .cloud::after {
+            width: 45%;
+            height: 110%;
+            top: -40%;
+            right: 15%;
+        }
+
+        body.bg-day .cloud {
+            opacity: 0.9;
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        body.bg-evening .cloud {
+            opacity: 0.75;
+            background: rgba(255, 195, 180, 0.7);
+        }
+
+        @keyframes cloudMove {
+            from {
+                transform: translateX(-250px);
+            }
+
+            to {
+                transform: translateX(calc(100vw + 250px));
+            }
+        }
+
+        /* Горы и деревья на заднем плане */
+        #scenery-back {
+            position: fixed;
+            bottom: 195px;
+            left: 0;
+            width: 100%;
+            height: 220px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .mountain {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            transition: border-bottom-color 1s ease;
+        }
+
+        body.bg-night .mountain {
+            border-color: transparent transparent #151b2e transparent;
+        }
+
+        body.bg-evening .mountain {
+            border-color: transparent transparent #38213d transparent;
+        }
+
+        body.bg-day .mountain {
+            border-color: transparent transparent #5c8ab8 transparent;
+        }
+
+        .tree {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-left: 24px solid transparent;
+            border-right: 24px solid transparent;
+            border-bottom: 75px solid #101c1c;
+        }
+
+        .tree::after {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: -30px;
+            border-left: 30px solid transparent;
+            border-right: 30px solid transparent;
+            border-bottom: 70px solid inherit;
+        }
+
+        body.bg-night .tree {
+            border-bottom-color: #0e181a;
+        }
+
+        body.bg-evening .tree {
+            border-bottom-color: #241529;
+        }
+
+        body.bg-day .tree {
+            border-bottom-color: #256130;
+        }
+
+        /* Высокая земля (200px) */
+        #ground {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(180deg, #1b2b28 0%, #10191a 45%, #080c0e 100%);
+            border-top: 4px solid #2e4a44;
+            z-index: 4;
+            transition: background 1s ease;
+        }
+
+        body.bg-evening #ground {
+            background: linear-gradient(180deg, #33243b 0%, #1d1424 50%, #0e0912 100%);
+            border-top-color: #5e3f69;
+        }
+
+        body.bg-day #ground {
+            background: linear-gradient(180deg, #4eb34e 0%, #37873a 45%, #235c26 100%);
+            border-top-color: #76e076;
+        }
+
+        /* Кусты, трава и цветы */
+        .bush {
+            position: absolute;
+            bottom: 196px;
+            border-radius: 50% 50% 10% 10%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        body.bg-night .bush {
+            background: #142422;
+        }
+
+        body.bg-evening .bush {
+            background: #291b33;
+        }
+
+        body.bg-day .bush {
+            background: #388e3c;
+        }
+
+        .grass-blade {
+            position: absolute;
+            bottom: 197px;
+            width: 4px;
+            border-radius: 4px 4px 0 0;
+            transform-origin: bottom center;
+            animation: grassWind 3.5s ease-in-out infinite;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        body.bg-night .grass-blade {
+            background: linear-gradient(180deg, #437066 0%, #1b2b28 100%);
+        }
+
+        body.bg-evening .grass-blade {
+            background: linear-gradient(180deg, #7c4f78 0%, #33243b 100%);
+        }
+
+        body.bg-day .grass-blade {
+            background: linear-gradient(180deg, #85eb85 0%, #4eb34e 100%);
+        }
+
+        @keyframes grassWind {
+
+            0%,
+            100% {
+                transform: rotate(-4deg);
+            }
+
+            50% {
+                transform: rotate(6deg);
+            }
+        }
+
+        .flower {
+            position: absolute;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            z-index: 6;
+            pointer-events: none;
+            animation: flowerGlow 3s ease-in-out infinite;
+        }
+
+        .flower::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 3.5px;
+            width: 2px;
+            height: 12px;
+            background: #2f524a;
+        }
+
+        body.bg-day .flower::after {
+            background: #2e7d32;
+        }
+
+        @keyframes flowerGlow {
+
+            0%,
+            100% {
+                transform: scale(0.95);
+                opacity: 0.85;
+            }
+
+            50% {
+                transform: scale(1.15);
+                opacity: 1;
+            }
+        }
+
+        /* Персонаж всегда поверх земли и кустов */
+        #pet-container {
+            bottom: 85px !important;
+            z-index: 20 !important;
+        }
+
+        #pet-container.flying {
+            bottom: 310px !important;
+        }
+
+        /* Кнопки переключения фона в правом верхнем углу */
+        #bg-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px 12px;
+            border-radius: 20px;
+            z-index: 50;
+        }
+
+        /* --- КОРМЛЕНИЕ: СВЕТЯЩИЙСЯ ФРУКТ --- */
+        #cursor-food {
+            position: fixed;
+            font-size: 32px;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+            transform: translate(-50%, -50%);
+            filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.9));
+        }
+
+        .placed-food {
+            position: fixed;
+            font-size: 32px;
+            z-index: 22;
+            pointer-events: none;
+            transform: translateX(-50%);
+            filter: drop-shadow(0 0 12px rgba(255, 190, 60, 0.9));
+            transition: transform 0.35s ease, opacity 0.35s ease;
+        }
+
+        @keyframes foodBounce {
+
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0px);
+            }
+
+            50% {
+                transform: translateX(-50%) translateY(-5px);
+            }
+        }
+
+        .food-on-ground {
+            animation: foodBounce 1.5s ease-in-out infinite;
+        }
+
+        /* --- УХОД ЗА ПЕРЬЯМИ: ЩЕТОЧКА, ПОДРАГИВАНИЕ И ЧАСТИЦЫ --- */
+        #cursor-brush {
+            position: fixed;
+            font-size: 30px;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+            transform: translate(-30%, -70%) rotate(-15deg);
+            filter: drop-shadow(0 0 8px rgba(255, 230, 150, 0.8));
+            transition: transform 0.1s ease;
+        }
+
+        /* Совсем легкое и плавное подрагивание перьев */
+        @keyframes featherRuffle {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            25% {
+                transform: rotate(-0.7deg);
+            }
+
+            50% {
+                transform: rotate(0.6deg);
+            }
+
+            75% {
+                transform: rotate(-0.4deg);
+            }
+        }
+
+        .grooming-ruffle .wing-front,
+        .grooming-ruffle .wing-back,
+        .grooming-ruffle .tail-group {
+            animation: featherRuffle 0.4s ease-in-out infinite !important;
+        }
+
+
+
+        /* Падающие частицы перьев */
+        .feather-particle {
+            position: fixed;
+            font-size: 16px;
+            pointer-events: none;
+            z-index: 35;
+            animation: featherFloatDown 1.6s ease-out forwards;
+        }
+
+        @keyframes featherFloatDown {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) rotate(0deg) scale(0.8);
+            }
+
+            50% {
+                opacity: 0.9;
+                transform: translate(18px, 25px) rotate(45deg) scale(1.1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-12px, 60px) rotate(110deg) scale(0.7);
+            }
+        }
+
+        /* --- ЭФФЕКТ "Zzz" ВО ВРЕМЯ СНА (ПОЗА ЛЕЖА) --- */
+        .zzz-particle {
+            position: fixed;
+            color: #a8d8ff;
+            font-weight: bold;
+            font-family: sans-serif;
+            pointer-events: none;
+            z-index: 35;
+            text-shadow: 0 0 8px rgba(130, 200, 255, 0.8);
+            animation: zzzFloat 2.4s ease-out forwards;
+        }
+
+        @keyframes zzzFloat {
+            0% {
+                opacity: 0;
+                transform: translate(0, 0) scale(0.6) rotate(-10deg);
+            }
+
+            25% {
+                opacity: 0.95;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(28px, -75px) scale(1.3) rotate(12deg);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-night">
+    <div id="sky-layer">
+        <div id="sun"></div>
+        <div id="moon"></div>
+    </div>
+
+    <div id="scenery-back">
+        <div class="mountain" style="left: -5%; border-width: 0 180px 150px 180px;"></div>
+        <div class="mountain" style="left: 22%; border-width: 0 240px 210px 240px;"></div>
+        <div class="mountain" style="right: -5%; border-width: 0 210px 180px 210px;"></div>
+    </div>
+
+    <div id="ground"></div>
+
+    <div id="bg-controls">
+        <button onclick="setBg('bg-night')">🌙 Ночь</button>
+        <button onclick="setBg('bg-evening')">🌅 Вечер</button>
+        <button onclick="setBg('bg-day')">☀️ День</button>
+        <button id="sound-btn" onclick="toggleAmbience()">🔇 Звук: Выкл</button>
+    </div>
+
+
+    <div id="status">Состояние: Отдыхает (погладь меня!)</div>
+
+    <div id="pet-container">
+        <div id="pet-rig">
+            <div id="pet-hitbox"></div>
+
+            <!-- 1. ДАЛЬНЕЕ КРЫЛО -->
+            <img src="wing_back.png" class="layer wing-back back-shadow" onerror="this.style.display='none'">
+
+            <!-- 2. ДАЛЬНИЕ ЛАПЫ (стоячие / сидячие / лежачие) -->
+            <img src="leg_bl.png" class="layer leg-bl legs-stand back-shadow" onerror="this.style.display='none'">
+            <img src="leg_fl.png" class="layer leg-fl legs-stand back-shadow" onerror="this.style.display='none'">
+            <img src="leg_sit_bl.png" class="layer legs-sit back-shadow" onerror="this.style.display='none'">
+            <img src="leg_sit_fl.png" class="layer legs-sit back-shadow" onerror="this.style.display='none'">
+            <img src="leg_lie_bl.png" class="layer legs-lie back-shadow" onerror="this.style.display='none'">
+            <img src="leg_lie_fl.png" class="layer legs-lie back-shadow" onerror="this.style.display='none'">
+
+
+            <!-- 3. ХВОСТ -->
+            <div class="layer tail-group">
+                <img src="tail.png" class="layer" onerror="this.style.display='none'">
+                <img src="tail_feather_1.png" class="layer" onerror="this.style.display='none'">
+                <img src="tail_feather_2.png" class="layer" onerror="this.style.display='none'">
+                <img src="tail_feather_3.png" class="layer" onerror="this.style.display='none'">
+                <img src="tail_feather_4.png" class="layer" onerror="this.style.display='none'">
+                <img src="tail_feather_5.png" class="layer" onerror="this.style.display='none'">
+                <img src="tail_feather_6.png" class="layer" onerror="this.style.display='none'">
+            </div>
+
+            <!-- 4. ТЕЛО -->
+            <img src="body.png" class="layer" onerror="this.style.display='none'">
+            <!-- 6. ШЕЯ И ГОЛОВА (вместе опускаются при лежании) -->
+            <div id="neck-head-group">
+                <img src="neck.png" class="layer" onerror="this.style.display='none'">
+
+                <div id="head-group">
+                    <img src="head_wing_2.png" class="layer head-detail" onerror="this.style.display='none'">
+                    <img src="head.png" class="layer" onerror="this.style.display='none'">
+                    <img id="closed-eyes" src="eyes_closed.png" class="layer" style="opacity: 0;"
+                        onerror="this.style.display='none'">
+                    <img id="cute-eyes" src="eyes_cute.png" class="layer" style="opacity: 0;"
+                        onerror="this.style.display='none'">
+                    <img src="ear.png" class="layer head-detail" onerror="this.style.display='none'">
+                    <img src="head_wing_1.png" class="layer head-detail" onerror="this.style.display='none'">
+                    <img src="halo.png" class="layer halo" onerror="this.style.display='none'">
+                </div>
+            </div>
+            <!-- 7. БЛИЖНЕЕ КРЫЛО -->
+            <img src="wing_front.png" class="layer wing-front" onerror="this.style.display='none'">
+
+
+            <!-- 5. БЛИЖНИЕ ЛАПЫ -->
+            <img src="leg_br.png" class="layer leg-br legs-stand" onerror="this.style.display='none'">
+            <img src="leg_fr.png" class="layer leg-fr legs-stand" onerror="this.style.display='none'">
+            <img src="leg_sit_br.png" class="layer legs-sit" onerror="this.style.display='none'">
+            <img src="leg_sit_fr.png" class="layer legs-sit" onerror="this.style.display='none'">
+            <img src="leg_lie_br.png" class="layer legs-lie" onerror="this.style.display='none'">
+            <img src="leg_lie_fr.png" class="layer legs-lie" onerror="this.style.display='none'">
+
+
+
+
+        </div>
+    </div>
+
+    <div id="controls">
+        <button onclick="setState('idle')">Стоять</button>
+        <button onclick="walkRandom()">Гулять</button>
+        <button onclick="setState('flying')">Лететь</button>
+        <button onclick="setState('sitting')">Сидеть</button>
+        <button onclick="setState('lying')">Лежать</button>
+        <button onclick="startFeeding()">🍎 Покормить</button>
+        <button id="brush-btn" onclick="toggleBrush()">🪶 Расчесать</button>
+    </div>
+    <div id="cursor-food">🍎</div>
+    <div id="cursor-brush">🪮</div>
+
+
+    <script>
+        const pet = document.getElementById('pet-container');
+        const petRig = document.getElementById('pet-rig');
+        const hitbox = document.getElementById('pet-hitbox');
+        const headGroup = document.getElementById('head-group');
+        const closedEyes = document.getElementById('closed-eyes');
+        const statusText = document.getElementById('status');
+        const neckHeadGroup = document.getElementById('neck-head-group');
+
+
+        let currentState = 'idle';
+        let isPetting = false;
+        let facingLeft = false;
+        let currentX = window.innerWidth / 2;
+
+        // 1. Автоматическое моргание
+        function scheduleBlink() {
+            const nextBlink = 2500 + Math.random() * 3500;
+            setTimeout(() => {
+                if (!isPetting && !isHoldingFood && currentState !== 'lying' && closedEyes) {
+                    closedEyes.style.opacity = '1';
+                    setTimeout(() => {
+                        if (!isPetting) closedEyes.style.opacity = '0';
+                    }, 160);
+                }
+                scheduleBlink();
+            }, nextBlink);
+        }
+        scheduleBlink();
+
+        function setState(state) {
+            currentState = state;
+            pet.classList.remove('walking', 'flying', 'sitting', 'lying');
+
+            if (state === 'flying') {
+                pet.classList.add('flying');
+                pet.style.bottom = '270px';
+                petRig.style.transform = 'translateY(0px) rotate(0deg)';
+                statusText.textContent = 'Состояние: Парит в воздухе ✨';
+            } else {
+                pet.style.bottom = '95px';
+                if (state === 'sitting') {
+                    pet.classList.add('sitting');
+                    petRig.style.transform = 'translateY(36px) rotate(-34deg)';
+                    statusText.textContent = 'Состояние: Сидит';
+                } else if (state === 'lying') {
+                    pet.classList.add('lying');
+                    petRig.style.transform = 'translateY(38px) rotate(0deg)';
+                    statusText.textContent = 'Состояние: Лежит и отдыхает';
+                } else if (state === 'walking') {
+                    pet.classList.add('walking');
+                    petRig.style.transform = 'translateY(0px) rotate(0deg)';
+                    statusText.textContent = 'Состояние: Гуляет...';
+                } else {
+                    petRig.style.transform = 'translateY(0px) rotate(0deg)';
+                    statusText.textContent = 'Состояние: Отдыхает';
+                }
+            }
+        }
+
+
+        // 3. Слежение головой за мышкой (в пределах 260px)
+        window.addEventListener('mousemove', (e) => {
+            if (isPetting) return;
+            const rect = pet.getBoundingClientRect();
+            const headX = facingLeft ? rect.left + rect.width * 0.25 : rect.left + rect.width * 0.75;
+            const headY = rect.top + rect.height * 0.46;
+            const rawDx = e.clientX - headX;
+            const rawDy = e.clientY - headY;
+            const distance = Math.hypot(rawDx, rawDy);
+            if (distance < 260) {
+                const dx = (facingLeft ? -1 : 1) * rawDx;
+                let angle = Math.atan2(rawDy, Math.abs(dx)) * (180 / Math.PI);
+                angle = Math.max(-14, Math.min(14, angle));
+
+                headGroup.style.transform = 'rotate(' + angle + 'deg)';
+            } else {
+                headGroup.style.transform = 'rotate(0deg)';
+            }
+        });
+        // 4. Реакция на поглаживание
+        let lastHeartTime = 0;
+        hitbox.addEventListener('mousemove', (e) => {
+            if (!isPetting) {
+                startSoftPurr();
+                isPetting = true;
+                if (currentState === 'walking') setState('idle');
+                statusText.textContent = 'Состояние: Наслаждается поглаживанием ❤️';
+                headGroup.style.transform = 'rotate(12deg)';
+                if (closedEyes) closedEyes.style.opacity = '1';
+            }
+            const now = Date.now();
+            if (now - lastHeartTime > 250) {
+                lastHeartTime = now;
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = '❤️';
+                heart.style.left = (e.clientX - 10) + 'px';
+                heart.style.top = (e.clientY - 20) + 'px';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 1200);
+            }
+            clearTimeout(pet.petTimer);
+            pet.petTimer = setTimeout(() => {
+                stopSoftPurr();
+                isPetting = false;
+                if (closedEyes) closedEyes.style.opacity = '0';
+                headGroup.style.transform = 'rotate(0deg)';
+                setState(currentState);
+            }, 900);
+        });
+        // 5. Самостоятельная ходьба и смена занятий
+        function walkRandom() {
+            if (isPetting || isHoldingFood || isEating || activeFoodEl || followMouseMode || isHoldingBrush || isGrooming) return;
+            setState('walking');
+
+            // Считываем реальную текущую координату центра персонажа на экране
+            const rect = pet.getBoundingClientRect();
+            const realCurrentX = rect.left + rect.width / 2;
+
+            const margin = 220;
+            let targetX = margin + Math.random() * (window.innerWidth - margin * 2);
+
+            // Если новая точка выпала слишком близко (меньше 120px) — отводим подальше в противоположную сторону
+            if (Math.abs(targetX - realCurrentX) < 120) {
+                targetX = realCurrentX > window.innerWidth / 2 ? margin + 50 : window.innerWidth - margin - 50;
+            }
+
+            // Поворачиваем СТРОГО в ту сторону, куда он реально пойдет
+            if (targetX < realCurrentX) {
+                facingLeft = true;
+                pet.style.transform = 'translateX(-50%) scaleX(-1)';
+            } else {
+                facingLeft = false;
+                pet.style.transform = 'translateX(-50%) scaleX(1)';
+            }
+
+            pet.style.transition = 'left 3s linear, bottom 1.6s ease-in-out';
+            pet.style.left = targetX + 'px';
+            currentX = targetX;
+
+            clearTimeout(pet.walkTimer);
+            pet.walkTimer = setTimeout(() => {
+                if (currentState === 'walking') setState('idle');
+            }, 3000);
+        }
+
+        // Самостоятельная прогулка в свободном режиме (когда не выбраны Сидеть / Лежать / Лететь)
+        setInterval(() => {
+            if (isPetting || isHoldingFood || isEating || activeFoodEl || followMouseMode || isHoldingBrush || isGrooming) return;
+            if (currentState === 'sitting' || currentState === 'lying' || currentState === 'flying') return;
+
+            // С вероятностью 60% решает пройтись по поляне
+            if (Math.random() > 0.4) {
+                walkRandom();
+            }
+        }, 5000);
+
+        function setBg(themeClass) { document.body.className = themeClass; }
+
+        const sky = document.getElementById('sky-layer');
+        for (let i = 0; i < 60; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const s = (1.5 + Math.random() * 2.5) + 'px';
+            star.style.width = s; star.style.height = s;
+            star.style.left = (Math.random() * 100) + 'vw';
+            star.style.top = (Math.random() * 68) + 'vh';
+            star.style.animationDelay = (Math.random() * 3) + 's';
+            sky.appendChild(star);
+        }
+
+        for (let i = 0; i < 6; i++) {
+            const cloud = document.createElement('div');
+            cloud.className = 'cloud';
+            cloud.style.width = (120 + Math.random() * 90) + 'px';
+            cloud.style.height = (38 + Math.random() * 20) + 'px';
+            cloud.style.top = (10 + Math.random() * 32) + 'vh';
+            cloud.style.animationDuration = (35 + Math.random() * 30) + 's';
+            cloud.style.animationDelay = (-Math.random() * 40) + 's';
+            sky.appendChild(cloud);
+        }
+
+        const scenery = document.getElementById('scenery-back');
+        [4, 11, 18, 76, 84, 92].forEach(pos => {
+            const tree = document.createElement('div');
+            tree.className = 'tree';
+            tree.style.left = pos + 'vw';
+            tree.style.transform = 'scale(' + (0.7 + Math.random() * 0.5) + ')';
+            scenery.appendChild(tree);
+        });
+
+        const ground = document.getElementById('ground');
+        for (let i = 0; i < 9; i++) {
+            const bush = document.createElement('div');
+            bush.className = 'bush';
+            bush.style.width = (95 + Math.random() * 110) + 'px';
+            bush.style.height = (42 + Math.random() * 45) + 'px';
+            bush.style.left = (i * 12 + Math.random() * 5) + 'vw';
+            ground.appendChild(bush);
+        }
+
+        for (let i = 0; i < 110; i++) {
+            const blade = document.createElement('div');
+            blade.className = 'grass-blade';
+            blade.style.left = (Math.random() * 100) + 'vw';
+            blade.style.height = (10 + Math.random() * 16) + 'px';
+            blade.style.animationDelay = (Math.random() * 3) + 's';
+            ground.appendChild(blade);
+        }
+
+        const flowerColors = ['#7ce0ff', '#ffe17d', '#ff9ec7', '#ffffff'];
+        for (let i = 0; i < 24; i++) {
+            const flower = document.createElement('div');
+            flower.className = 'flower';
+            const color = flowerColors[i % flowerColors.length];
+            flower.style.background = color;
+            flower.style.boxShadow = '0 0 10px ' + color;
+            flower.style.left = (3 + Math.random() * 94) + 'vw';
+            flower.style.bottom = (145 + Math.random() * 50) + 'px';
+            flower.style.animationDelay = (Math.random() * 2.5) + 's';
+            ground.appendChild(flower);
+        }
+        // --- ПЛАВНОЕ СЛЕДОВАНИЕ ЗА МЫШКОЙ ПО ЗЕМЛЕ И В ВОЗДУХЕ (3 клика) ---
+        let followMouseMode = false;
+        let clickCount = 0;
+        let clickResetTimer = null;
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight - 250;
+
+        // Запоминаем координаты мышки
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        // Тройной клик включает или выключает режим следования
+        hitbox.addEventListener('click', () => {
+            clickCount++;
+            clearTimeout(clickResetTimer);
+            clickResetTimer = setTimeout(() => { clickCount = 0; }, 600);
+
+            if (clickCount >= 3) {
+                clickCount = 0;
+                followMouseMode = !followMouseMode;
+
+                if (followMouseMode) {
+                    // Убираем резкий CSS-transition по горизонтали, чтобы двигать плавно по кадрам
+                    pet.style.transition = 'bottom 1.4s ease-in-out';
+                    statusText.textContent = 'Состояние: Следует за курсором! 🐾 (3 клика — отмена)';
+                } else {
+                    pet.style.transition = 'left 3s linear, bottom 1.6s ease-in-out';
+                    setState('idle');
+                }
+            }
+        });
+
+        // Плавный покадровый цикл движения (60 кадров в секунду)
+        function updateFollowLoop() {
+            if (followMouseMode && !isPetting) {
+                const flyThreshold = window.innerHeight - 380; // Граница высоты, выше которой он взлетает
+                const wantsToFly = mouseY < flyThreshold;
+
+                // 1. Взлетаем, если мышка высоко, или садимся, если мышка внизу
+                if (wantsToFly && currentState !== 'flying') {
+                    setState('flying');
+                    statusText.textContent = 'Состояние: Летит за курсором ✨';
+                } else if (!wantsToFly && currentState === 'flying') {
+                    setState('idle');
+                    statusText.textContent = 'Состояние: Следует по земле 🐾';
+                }
+
+                // 2. Если в воздухе — плавно подстраиваем высоту полета под мышку
+                if (wantsToFly) {
+                    const targetBottom = Math.max(320, Math.min(window.innerHeight - 280, window.innerHeight - mouseY - 120));
+                    pet.style.bottom = targetBottom + 'px';
+                }
+
+                // 3. Плавное движение и разворот без дерганий (с мертвой зоной 110px)
+                const distFromCenter = mouseX - currentX;
+
+                if (Math.abs(distFromCenter) > 110) {
+                    const targetX = mouseX - (distFromCenter > 0 ? 95 : -95);
+                    const diffX = targetX - currentX;
+
+                    if (Math.abs(diffX) > 4) {
+                        // Разворачиваем строго по направлению реального шага diffX
+                        if (diffX < 0 && !facingLeft) {
+                            facingLeft = true;
+                            pet.style.transform = 'translateX(-50%) scaleX(-1)';
+                        } else if (diffX > 0 && facingLeft) {
+                            facingLeft = false;
+                            pet.style.transform = 'translateX(-50%) scaleX(1)';
+                        }
+
+                        if (!wantsToFly && !pet.classList.contains('walking')) {
+                            pet.classList.add('walking');
+                        }
+
+                        const speed = wantsToFly ? 3.4 : 2.5;
+                        currentX += Math.sign(diffX) * Math.min(Math.abs(diffX), speed);
+                        pet.style.left = currentX + 'px';
+                    }
+                } else {
+                    if (pet.classList.contains('walking')) {
+                        pet.classList.remove('walking');
+                    }
+                }
+
+
+            }
+
+            requestAnimationFrame(updateFollowLoop);
+        }
+        updateFollowLoop();
+
+        // --- МЕХАНИКА КОРМЛЕНИЯ (ТОЧНАЯ ДИСТАНЦИЯ, НАКЛОН ШЕИ И ЗАПРЕТ УХОДА) ---
+        const cuteEyes = document.getElementById('cute-eyes');
+        const cursorFood = document.getElementById('cursor-food');
+        let isHoldingFood = false;
+        let isEating = false;
+        let activeFoodEl = null;
+        let activeFoodX = 0;
+
+        // 1. Берем фрукт в руку
+        function startFeeding() {
+            if (activeFoodEl || isHoldingFood || isEating) return;
+            followMouseMode = false;
+            isHoldingFood = true;
+
+            if (currentState !== 'idle' && currentState !== 'walking') {
+                setState('idle');
+            }
+
+            const fruits = ['🍎', '🍑', '🍓', '🥭', '🍇'];
+            cursorFood.textContent = fruits[Math.floor(Math.random() * fruits.length)];
+            cursorFood.style.display = 'block';
+            cursorFood.style.left = mouseX + 'px';
+            cursorFood.style.top = mouseY + 'px';
+
+            if (cuteEyes) cuteEyes.style.opacity = '1';
+            if (closedEyes) closedEyes.style.opacity = '0';
+
+            pet.style.transition = 'bottom 1.4s ease-in-out';
+            statusText.textContent = 'Кликните, чтобы бросить или положить фрукт! 🍎';
+        }
+
+        // 2. Пока фрукт в мышке: держит дистанцию 145px перед мордочкой и смотрит прямо на него
+        function updateFoodFollow() {
+            if (isHoldingFood) {
+                cursorFood.style.left = mouseX + 'px';
+                cursorFood.style.top = mouseY + 'px';
+
+                // Расчет взгляда от мордочки к фрукту
+                const rect = pet.getBoundingClientRect();
+                const headX = facingLeft ? rect.left + rect.width * 0.17 : rect.left + rect.width * 0.83;
+                const headY = rect.top + rect.height * 0.48;
+                const dx = (facingLeft ? -1 : 1) * (mouseX - headX);
+                const dy = mouseY - headY;
+                let angle = Math.atan2(dy, Math.abs(dx)) * (180 / Math.PI);
+                angle = Math.max(-18, Math.min(20, angle));
+                headGroup.style.transform = 'rotate(' + angle + 'deg)';
+
+                // Держим дистанцию 145px от центра тела, чтобы фрукт всегда был ПЕРЕД ним, а не над головой
+                const distFromCenter = mouseX - currentX;
+                if (Math.abs(distFromCenter) > 195) {
+                    if (distFromCenter < 0 && !facingLeft) {
+                        facingLeft = true;
+                        pet.style.transform = 'translateX(-50%) scaleX(-1)';
+                    } else if (distFromCenter > 0 && facingLeft) {
+                        facingLeft = false;
+                        pet.style.transform = 'translateX(-50%) scaleX(1)';
+                    }
+
+                    if (!pet.classList.contains('walking')) pet.classList.add('walking');
+
+                    const targetX = mouseX - (facingLeft ? -185 : 185);
+                    const diffX = targetX - currentX;
+                    currentX += Math.sign(diffX) * Math.min(Math.abs(diffX), 2.5);
+                    pet.style.left = currentX + 'px';
+                } else {
+                    if (pet.classList.contains('walking')) pet.classList.remove('walking');
+                }
+            }
+            requestAnimationFrame(updateFoodFollow);
+        }
+        updateFoodFollow();
+
+        // 3. Клик мыши — отпускаем фрукт (падает прямо в траву на 215px)
+        window.addEventListener('click', (e) => {
+            if (!isHoldingFood || e.target.tagName === 'BUTTON') return;
+
+            isHoldingFood = false;
+            cursorFood.style.display = 'none';
+            pet.classList.remove('walking');
+
+            const placeX = Math.max(180, Math.min(window.innerWidth - 180, e.clientX));
+            activeFoodX = placeX;
+
+            const groundFoodBottom = 180;
+            let currentBottom = window.innerHeight - e.clientY;
+
+            const food = document.createElement('div');
+            food.className = 'placed-food';
+            food.textContent = cursorFood.textContent;
+            food.style.left = placeX + 'px';
+            document.body.appendChild(food);
+            activeFoodEl = food;
+
+            if (currentBottom > groundFoodBottom + 10) {
+                food.style.bottom = currentBottom + 'px';
+                let fallSpeed = 2;
+
+                function dropFruit() {
+                    fallSpeed += 0.85;
+                    currentBottom -= fallSpeed;
+
+                    if (currentBottom <= groundFoodBottom) {
+                        food.style.bottom = groundFoodBottom + 'px';
+                        food.classList.add('food-on-ground');
+                        goEatFood();
+                    } else {
+                        food.style.bottom = currentBottom + 'px';
+                        requestAnimationFrame(dropFruit);
+                    }
+                }
+                requestAnimationFrame(dropFruit);
+            } else {
+                food.style.bottom = groundFoodBottom + 'px';
+                food.classList.add('food-on-ground');
+                goEatFood();
+            }
+        });
+
+        // 4. Подходит, останавливается РОВНО ПЕРЕД фруктом (на 125px), наклоняет шею и ест
+        function goEatFood() {
+            if (!activeFoodEl) return;
+
+            isEating = true; // Блокируем уход и посторонние движения на время еды
+            setState('walking');
+            statusText.textContent = 'Состояние: Подходит к угощению! 🍎';
+
+            // Останавливаемся на 125px от центра тела, чтобы мордочка была строго перед фруктом
+            const stopX = activeFoodX > currentX ? activeFoodX - 175 : activeFoodX + 175;
+            const dist = Math.abs(stopX - currentX);
+            const walkTime = Math.max(400, dist * 4.5);
+
+            if (activeFoodX < currentX) {
+                facingLeft = true;
+                pet.style.transform = 'translateX(-50%) scaleX(-1)';
+            } else {
+                facingLeft = false;
+                pet.style.transform = 'translateX(-50%) scaleX(1)';
+            }
+
+            pet.style.transition = 'left ' + (walkTime / 1000) + 's linear, bottom 1.6s ease-in-out';
+            pet.style.left = stopX + 'px';
+            currentX = stopX;
+
+            setTimeout(() => {
+                if (!activeFoodEl) {
+                    isEating = false;
+                    return;
+                }
+                pet.classList.remove('walking');
+                currentState = 'idle';
+                statusText.textContent = 'Состояние: Вкусно кушает... ✨';
+
+                // Грациозно наклоняем ШЕЮ вперед и вниз + киваем головой к фрукту!
+                if (neckHeadGroup) neckHeadGroup.style.transform = 'rotate(18deg) translateY(6px)';
+                headGroup.style.transform = 'rotate(14deg)';
+                if (cuteEyes) cuteEyes.style.opacity = '0';
+                if (closedEyes) closedEyes.style.opacity = '1';
+
+                // Через 1.3 секунды фрукт съеден
+                setTimeout(() => {
+                    if (activeFoodEl) {
+                        activeFoodEl.style.transform = 'translateX(-50%) scale(0)';
+                        activeFoodEl.style.opacity = '0';
+                        setTimeout(() => {
+                            if (activeFoodEl) activeFoodEl.remove();
+                            activeFoodEl = null;
+                        }, 350);
+                    }
+
+                    // Выпускает сердечки
+                    for (let i = 0; i < 3; i++) {
+                        setTimeout(() => {
+                            const heart = document.createElement('div');
+                            heart.className = 'heart';
+                            heart.textContent = '❤️';
+                            heart.style.left = (currentX + (facingLeft ? -80 : 80) + (Math.random() * 30 - 15)) + 'px';
+                            heart.style.bottom = '340px';
+                            document.body.appendChild(heart);
+                            setTimeout(() => heart.remove(), 1200);
+                        }, i * 200);
+                    }
+
+                    // Поднимаем шею и голову обратно, снимаем блокировку isEating
+                    setTimeout(() => {
+                        if (neckHeadGroup) neckHeadGroup.style.transform = 'rotate(0deg) translateY(0px)';
+                        headGroup.style.transform = 'rotate(0deg)';
+                        if (closedEyes && currentState !== 'lying') closedEyes.style.opacity = '0';
+                        pet.style.transition = 'left 3s linear, bottom 1.6s ease-in-out';
+                        isEating = false;
+                        setState('idle');
+                        statusText.textContent = 'Состояние: Сытый и довольный ❤️';
+                    }, 600);
+                }, 1300);
+            }, walkTime);
+        }
+        // --- МЕХАНИКА УХОДА ЗА ПЕРЬЯМИ (РАСЧЕСЫВАНИЕ КРЫЛЬЕВ И ХВОСТА) ---
+        const cursorBrush = document.getElementById('cursor-brush');
+        const brushBtn = document.getElementById('brush-btn');
+        let isHoldingBrush = false;
+        let isGrooming = false;
+        let lastFeatherTime = 0;
+
+        // Включаем или выключаем расческу по кнопке
+        function toggleBrush() {
+            if (isHoldingFood || isEating) return;
+            isHoldingBrush = !isHoldingBrush;
+
+            if (isHoldingBrush) {
+                followMouseMode = false;
+                cursorBrush.style.display = 'block';
+                cursorBrush.style.left = mouseX + 'px';
+                cursorBrush.style.top = mouseY + 'px';
+                brushBtn.style.background = '#7a6236'; // Подсвечиваем активную кнопку
+                statusText.textContent = 'Проведите расческой по крыльям или хвосту! 🪶 (нажмите кнопку снова, чтобы убрать)';
+            } else {
+                stopBrushMode();
+            }
+        }
+
+        function stopBrushMode() {
+            isHoldingBrush = false;
+            isGrooming = false;
+            cursorBrush.style.display = 'none';
+            brushBtn.style.background = '#474b5e';
+            pet.classList.remove('grooming-ruffle');
+            if (closedEyes && currentState !== 'lying') closedEyes.style.opacity = '0';
+            setState(currentState);
+        }
+
+        // Отслеживаем движение расчески по крыльям и хвосту
+        window.addEventListener('mousemove', (e) => {
+            if (!isHoldingBrush) return;
+
+            cursorBrush.style.left = e.clientX + 'px';
+            cursorBrush.style.top = e.clientY + 'px';
+
+            // Проверяем, касается ли расческа области крыльев или хвоста
+            const rect = pet.getBoundingClientRect();
+            // Область хвоста и крыльев занимает левую и центральную верхнюю часть холста персонажа
+            const wingTailLeft = facingLeft ? rect.left + rect.width * 0.25 : rect.left + rect.width * 0.05;
+            const wingTailRight = facingLeft ? rect.left + rect.width * 0.95 : rect.left + rect.width * 0.75;
+            const wingTailTop = rect.top + rect.height * 0.15;
+            const wingTailBottom = rect.top + rect.height * 0.80;
+
+            const overFeathers = (
+                e.clientX >= wingTailLeft &&
+                e.clientX <= wingTailRight &&
+                e.clientY >= wingTailTop &&
+                e.clientY <= wingTailBottom
+            );
+
+            if (overFeathers) {
+                if (!isGrooming) {
+                    startSoftPurr();
+                    isGrooming = true;
+                    if (currentState === 'walking') setState('idle');
+                    pet.classList.add('grooming-ruffle'); // Включаем подрагивание крыльев и хвоста
+                    if (closedEyes) closedEyes.style.opacity = '1'; // Жмурится от удовольствия
+                    statusText.textContent = 'Состояние: Приятно встряхивает перьями ✨';
+                }
+
+                // Наклоняем щеточку в такт движению
+                cursorBrush.style.transform = 'translate(-30%, -70%) rotate(' + (Math.sin(Date.now() / 60) * 18 - 15) + 'deg)';
+
+                // Создаем частицы пушистых перышек и искорок раз в 180 мс
+                const now = Date.now();
+                if (now - lastFeatherTime > 180) {
+                    lastFeatherTime = now;
+                    const particle = document.createElement('div');
+                    particle.className = 'feather-particle';
+                    const items = ['🪶'];
+                    particle.textContent = items[Math.floor(Math.random() * items.length)];
+                    particle.style.left = (e.clientX + (Math.random() * 20 - 10)) + 'px';
+                    particle.style.top = (e.clientY + (Math.random() * 20 - 10)) + 'px';
+                    document.body.appendChild(particle);
+                    setTimeout(() => particle.remove(), 1600);
+                }
+
+                // Если перестали водить щеткой на 0.6 сек — подрагивание затихает
+                clearTimeout(pet.groomTimer);
+                pet.groomTimer = setTimeout(() => {
+                    stopSoftPurr();
+                    isGrooming = false;
+                    pet.classList.remove('grooming-ruffle');
+                    if (closedEyes && currentState !== 'lying') closedEyes.style.opacity = '0';
+                    if (isHoldingBrush) {
+                        statusText.textContent = 'Проведите расческой по крыльям или хвосту! 🪶';
+                    }
+                }, 600);
+            }
+        });
+        // --- 1. ЭФФЕКТ "Zzz" КОГДА AEREIS ЛЕЖИТ (СПИТ) ---
+        setInterval(() => {
+            if (currentState === 'lying' && !isPetting && !isHoldingFood && !isEating) {
+                const zzz = document.createElement('div');
+                zzz.className = 'zzz-particle';
+                const sizes = ['14px', '18px', '22px'];
+                zzz.style.fontSize = sizes[Math.floor(Math.random() * sizes.length)];
+                zzz.textContent = 'Zzz';
+
+                // Появляется возле мордочки лежащего Aereis
+                const headOffsetX = facingLeft ? -115 : 115;
+                zzz.style.left = (currentX + headOffsetX) + 'px';
+                zzz.style.bottom = '285px';
+
+                document.body.appendChild(zzz);
+                setTimeout(() => zzz.remove(), 2400);
+            }
+        }, 1400); // Новая буква Zzz всплывает каждые 1.4 секунды во сне
+
+        // --- АТМОСФЕРНЫЕ ЗВУКИ ПРИРОДЫ И ТИХОЕ МУРЛЫКАНЬЕ ---
+        let ambienceOn = false;
+        let ambAudioCtx = null;
+        let ambTimer = null;
+        let purrOsc = null;
+        let purrLfo = null;
+        const soundBtn = document.getElementById('sound-btn');
+
+        function ensureAudioContext() {
+            if (!ambAudioCtx) {
+                ambAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (ambAudioCtx.state === 'suspended') {
+                ambAudioCtx.resume();
+            }
+        }
+
+        function toggleAmbience() {
+            ambienceOn = !ambienceOn;
+            if (ambienceOn) {
+                ensureAudioContext();
+                soundBtn.textContent = '🔊 Звук: Вкл';
+                soundBtn.style.background = '#3b6e52';
+                playNatureTick();
+            } else {
+                soundBtn.textContent = '🔇 Звук: Выкл';
+                soundBtn.style.background = '#474b5e';
+                clearTimeout(ambTimer);
+                stopSoftPurr();
+            }
+        }
+
+        // 1. ТИХОЕ МЯГКОЕ МУРЛЫКАНЬЕ (для поглаживания и расчесывания)
+        function startSoftPurr() {
+            if (!ambienceOn) return;
+            ensureAudioContext();
+            if (purrOsc) return; // Уже мурлычет
+
+            const now = ambAudioCtx.currentTime;
+            purrOsc = ambAudioCtx.createOscillator();
+            purrLfo = ambAudioCtx.createOscillator();
+            const lfoGain = ambAudioCtx.createGain();
+            const filter = ambAudioCtx.createBiquadFilter();
+            const masterGain = ambAudioCtx.createGain();
+
+            // Низкий теплый тон + мягкая вибрация
+            purrOsc.type = 'sawtooth';
+            purrOsc.frequency.value = 32;
+
+            purrLfo.type = 'sine';
+            purrLfo.frequency.value = 24;
+            lfoGain.gain.value = 8;
+
+            // Срезаем резкие частоты, оставляем бархатное урчание
+            filter.type = 'lowpass';
+            filter.frequency.value = 140;
+
+            // Очень тихая комфортная громкость (0.045)
+            masterGain.gain.setValueAtTime(0.001, now);
+            masterGain.gain.exponentialRampToValueAtTime(0.045, now + 0.35);
+
+            purrLfo.connect(lfoGain);
+            lfoGain.connect(purrOsc.frequency);
+            purrOsc.connect(filter);
+            filter.connect(masterGain);
+            masterGain.connect(ambAudioCtx.destination);
+
+            purrOsc.start(now);
+            purrLfo.start(now);
+        }
+
+        function stopSoftPurr() {
+            if (purrOsc) {
+                try {
+                    purrOsc.stop();
+                    purrOsc.disconnect();
+                } catch (e) { }
+                purrOsc = null;
+            }
+            if (purrLfo) {
+                try {
+                    purrLfo.stop();
+                    purrLfo.disconnect();
+                } catch (e) { }
+                purrLfo = null;
+            }
+        }
+
+        // 2. ЗВУКИ ПРИРОДЫ (НОЧЬ / ВЕЧЕР / ДЕНЬ)
+        function playSoftWind(duration) {
+            const now = ambAudioCtx.currentTime;
+            const bufferSize = ambAudioCtx.sampleRate * duration;
+            const buffer = ambAudioCtx.createBuffer(1, bufferSize, ambAudioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            const noise = ambAudioCtx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = ambAudioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 320;
+            filter.Q.value = 1.5;
+
+            const gain = ambAudioCtx.createGain();
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.012, now + duration * 0.5);
+            gain.gain.linearRampToValueAtTime(0.0001, now + duration);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(ambAudioCtx.destination);
+            noise.start(now);
+        }
+
+        function playBirdChirp(pitchMultiplier) {
+            const now = ambAudioCtx.currentTime;
+            const notes = 2 + Math.floor(Math.random() * 2);
+            for (let i = 0; i < notes; i++) {
+                const t = now + i * 0.14;
+                const osc = ambAudioCtx.createOscillator();
+                const gain = ambAudioCtx.createGain();
+                osc.type = 'sine';
+
+                const base = (1700 + Math.random() * 900) * pitchMultiplier;
+                osc.frequency.setValueAtTime(base, t);
+                osc.frequency.exponentialRampToValueAtTime(base + 550, t + 0.06);
+                osc.frequency.exponentialRampToValueAtTime(base - 150, t + 0.12);
+
+                gain.gain.setValueAtTime(0.0005, t);
+                gain.gain.exponentialRampToValueAtTime(0.028, t + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+
+                osc.connect(gain);
+                gain.connect(ambAudioCtx.destination);
+                osc.start(t);
+                osc.stop(t + 0.14);
+            }
+        }
+
+        function playCricket() {
+            const now = ambAudioCtx.currentTime;
+            for (let i = 0; i < 3; i++) {
+                const t = now + i * 0.085;
+                const osc = ambAudioCtx.createOscillator();
+                const gain = ambAudioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(3900 + Math.random() * 300, t);
+
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.exponentialRampToValueAtTime(0.018, t + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+
+                osc.connect(gain);
+                gain.connect(ambAudioCtx.destination);
+                osc.start(t);
+                osc.stop(t + 0.07);
+            }
+        }
+
+        function playOwlHoot() {
+            const now = ambAudioCtx.currentTime;
+            const times = [0, 0.45];
+            times.forEach((offset, idx) => {
+                const t = now + offset;
+                const osc = ambAudioCtx.createOscillator();
+                const gain = ambAudioCtx.createGain();
+                osc.type = 'sine';
+                const freq = idx === 0 ? 440 : 390;
+                osc.frequency.setValueAtTime(freq, t);
+                osc.frequency.exponentialRampToValueAtTime(freq - 25, t + 0.35);
+
+                gain.gain.setValueAtTime(0.0005, t);
+                gain.gain.exponentialRampToValueAtTime(0.022, t + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+
+                osc.connect(gain);
+                gain.connect(ambAudioCtx.destination);
+                osc.start(t);
+                osc.stop(t + 0.4);
+            });
+        }
+
+        function playNatureTick() {
+            if (!ambienceOn || !ambAudioCtx) return;
+
+            const isDay = document.body.classList.contains('bg-day');
+            const isEvening = document.body.classList.contains('bg-evening');
+            const r = Math.random();
+
+            if (isDay) {
+                // ДЕНЬ: разные лесные птицы + легкий шелест листвы
+                if (r < 0.75) playBirdChirp(1.0);
+                else playSoftWind(2.2);
+            } else if (isEvening) {
+                // ВЕЧЕР: закатные птицы + первые сверчки + вечерний бриз
+                if (r < 0.4) playBirdChirp(0.85);
+                else if (r < 0.8) playCricket();
+                else playSoftWind(2.5);
+            } else {
+                // НОЧЬ: сверчки + далекая сова + ночной ветер
+                if (r < 0.65) playCricket();
+                else if (r < 0.82) playOwlHoot();
+                else playSoftWind(2.8);
+            }
+
+            ambTimer = setTimeout(playNatureTick, 1800 + Math.random() * 2400);
+        }
+        // Поддержка сенсорного экрана телефона (палец работает как мышка)
+        function handleTouch(e) {
+            if (e.target.tagName === 'BUTTON') return;
+            const touch = e.touches[0];
+            if (!touch) return;
+
+            const mouseEvent = new MouseEvent('mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY,
+                bubbles: true
+            });
+            e.target.dispatchEvent(mouseEvent);
+        }
+
+        window.addEventListener('touchstart', handleTouch, { passive: true });
+        window.addEventListener('touchmove', handleTouch, { passive: true });
+
+
+    </script>
+</body>
+
+</html>
