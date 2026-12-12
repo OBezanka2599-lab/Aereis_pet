@@ -400,32 +400,40 @@
             pointer-events: none;
         }
 
-          /* --- ПОЗА СИДЯ (в процентах — не ломается на телефоне) --- */
-    #pet-container.sitting #pet-rig { transform: translateY(5.8%) rotate(-24deg) !important; }
-    #pet-container.sitting .legs-stand { opacity: 0; }
-    #pet-container.sitting .legs-sit { opacity: 1; }
-    #pet-container.sitting .tail-group {
-      animation: none !important;
-      transform: rotate(24deg) translateY(-2.2%) !important;
-    }
-    #pet-container.sitting #head-group {
-      transform: rotate(28deg) !important;
-    }
+        /* --- ПОЗА СИДЯ --- */
+        #pet-container.sitting #pet-rig {
+            transform: translateY(26px) rotate(-24deg) !important;
+        }
 
-    /* --- ПОЗА ЛЕЖА (в процентах) --- */
-    #pet-container.lying #pet-rig { transform: translateY(8.4%) rotate(0deg) !important; }
-    #pet-container.lying .legs-stand { opacity: 0; }
-    #pet-container.lying .legs-lie { opacity: 1; }
-    #pet-container.lying .tail-group {
-      animation: none !important;
-      transform: rotate(8deg) translateY(-1.3%) !important;
-    }
-    #pet-container.lying #neck-head-group {
-      transform: rotate(14deg) translateY(0.9%) !important;
-    }
-    #pet-container.lying #head-group {
-      transform: rotate(-10deg) !important;
-    }
+        #pet-container.sitting .tail-group {
+            animation: none !important;
+            transform: rotate(24deg) translateY(-10px) !important;
+        }
+
+        #pet-container.sitting #head-group {
+            transform: rotate(28deg) !important;
+            /* Выравнивает взгляд прямо вперед */
+        }
+
+        /* --- ПОЗА ЛЕЖА --- */
+        #pet-container.lying #pet-rig {
+            transform: translateY(38px) rotate(0deg) !important;
+        }
+
+        #pet-container.lying .tail-group {
+            animation: none !important;
+            transform: rotate(8deg) translateY(-6px) !important;
+        }
+
+        #pet-container.lying #neck-head-group {
+            transform: rotate(14deg) translateY(4px) !important;
+            /* Грива не проваливается под пол */
+        }
+
+        #pet-container.lying #head-group {
+            transform: rotate(-10deg) !important;
+            /* Голова аккуратно лежит на уровне лап */
+        }
 
 
         /* Поднимаем хвост при сидении, чтобы он лежал ровно по земле */
@@ -1055,65 +1063,6 @@
                 transform: translate(28px, -75px) scale(1.3) rotate(12deg);
             }
         }
-            /* --- АДАПТАЦИЯ ПОД ТЕЛЕФОН В ГОРИЗОНТАЛЬНОМ ПОЛОЖЕНИИ (высота экрана < 500px) --- */
- @media (max-height: 350px) {
-      /* Делаем поляну ниже (110px вместо 260px), чтобы хватило места для неба и полета */
-      #ground {
-        height: 50px !important;
-      }
-      #scenery-back {
-        bottom: 52px !important;
-      }
-      .bush {
-        bottom: 56px !important;
-      }
-      .grass-blade {
-        bottom: 57px !important;
-      }
-          .flower {
-        bottom: 52px !important; /* Опускаем цветы прямо на новую низкую поляну */
-        transform: scale(0.8);
-      }
-
-
-      /* Уменьшаем размер Aereis до 250px и ставим его на траву */
-      #pet-container {
-        width: 220px !important;
-        height: 220px !important;
-        bottom: 10px !important;
-      }
-      #pet-container.flying {
-        bottom: 50px !important;
-      }
-
-      /* Компактные кнопки, чтобы не закрывали обзор */
-      #status {
-        top: 10px;
-        left: 10px;
-        font-size: 11px;
-        padding: 5px 12px;
-      }
-      #bg-controls {
-        top: 10px;
-        right: 10px;
-        padding: 4px 8px;
-        gap: 4px;
-      }
-      #bg-controls button {
-        font-size: 11px;
-        padding: 4px 8px;
-      }
-      #controls {
-        bottom: 8px;
-        padding: 6px 10px;
-        gap: 6px;
-      }
-      #controls button {
-        font-size: 11px;
-        padding: 5px 9px;
-      }
-    } 
-
     </style>
 </head>
 
@@ -1258,16 +1207,14 @@
                 statusText.textContent = 'Состояние: Парит в воздухе ✨';
             } else {
                 pet.style.bottom = '95px';
-                        if (state === 'sitting') {
-          pet.classList.add('sitting');
-          petRig.style.transform = 'translateY(5.8%) rotate(-24deg)';
-          statusText.textContent = 'Состояние: Сидит';
-        } else if (state === 'lying') {
-          pet.classList.add('lying');
-          petRig.style.transform = 'translateY(8.4%) rotate(0deg)';
-          statusText.textContent = 'Состояние: Лежит и дремлет';
-        }
-
+                if (state === 'sitting') {
+                    pet.classList.add('sitting');
+                    petRig.style.transform = 'translateY(36px) rotate(-34deg)';
+                    statusText.textContent = 'Состояние: Сидит';
+                } else if (state === 'lying') {
+                    pet.classList.add('lying');
+                    petRig.style.transform = 'translateY(38px) rotate(0deg)';
+                    statusText.textContent = 'Состояние: Лежит и отдыхает';
                 } else if (state === 'walking') {
                     pet.classList.add('walking');
                     petRig.style.transform = 'translateY(0px) rotate(0deg)';
