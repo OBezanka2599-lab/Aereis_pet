@@ -1063,44 +1063,47 @@
                 transform: translate(28px, -75px) scale(1.3) rotate(12deg);
             }
         }
-       /* --- АДАПТАЦИЯ ПОД ТЕЛЕФОН В ГОРИЗОНТАЛЬНОМ ПОЛОЖЕНИИ (высота экрана < 500px) --- */
-    @media (max-height: 500px) {
-      /* Делаем поляну ниже (110px вместо 260px), чтобы хватило места для неба и полета */
+       /* --- УНИВЕРСАЛЬНАЯ АДАПТАЦИЯ ДЛЯ ТЕЛЕФОНА (земля ровно в 1/4 экрана) --- */
+    @media (max-width: 950px) and (orientation: landscape), (max-height: 550px) {
+      /* 1. Земля строго 25% высоты экрана (1/4) */
       #ground {
-        height: 110px !important;
+        height: 25vh !important;
       }
       #scenery-back {
-        bottom: 105px !important;
+        bottom: 24vh !important;
       }
       .bush {
-        bottom: 106px !important;
+        bottom: 24vh !important;
       }
       .grass-blade {
-        bottom: 107px !important;
-      }
-      .flower {
-        transform: translateY(105px) scale(0.8); /* Опускаем цветы на новую высоту травы */
+        bottom: 24.5vh !important;
       }
 
-      /* Уменьшаем размер Aereis до 250px и ставим его на траву */
+      /* 2. Опускаем цветы прямо на линию травы (на уровень 22vh от низа экрана) */
+      .flower {
+        bottom: 22vh !important;
+        transform: scale(0.85);
+      }
+
+      /* 3. Ставим Aereis ровно на траву (16vh от низа экрана) */
       #pet-container {
-        width: 250px !important;
-        height: 250px !important;
-        bottom: 120px !important;
+        width: 240px !important;
+        height: 240px !important;
+        bottom: 16vh !important;
       }
       #pet-container.flying {
-        bottom: 155px !important;
+        bottom: 36vh !important;
       }
 
-      /* Компактные кнопки, чтобы не закрывали обзор */
+      /* 4. Аккуратные кнопки сверху и снизу */
       #status {
-        top: 10px;
+        top: 8px;
         left: 10px;
         font-size: 11px;
         padding: 5px 12px;
       }
       #bg-controls {
-        top: 10px;
+        top: 8px;
         right: 10px;
         padding: 4px 8px;
         gap: 4px;
@@ -1110,8 +1113,8 @@
         padding: 4px 8px;
       }
       #controls {
-        bottom: 8px;
-        padding: 6px 10px;
+        bottom: 6px;
+        padding: 5px 10px;
         gap: 6px;
       }
       #controls button {
@@ -1119,6 +1122,7 @@
         padding: 5px 9px;
       }
     }
+
 
     </style>
 </head>
