@@ -10,6 +10,8 @@
     <link rel="icon" type="image/png" href="icon.png">
 
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
     <title>Мой Aereis — Плавные анимации</title>
     <style>
         body {
@@ -1063,64 +1065,31 @@
                 transform: translate(28px, -75px) scale(1.3) rotate(12deg);
             }
         }
-       /* --- УНИВЕРСАЛЬНАЯ АДАПТАЦИЯ ДЛЯ ТЕЛЕФОНА (земля ровно в 1/4 экрана) --- */
-    @media (max-width: 950px) and (orientation: landscape), (max-height: 550px) {
-      /* 1. Земля строго 25% высоты экрана (1/4) */
-      #ground {
-        height: 25vh !important;
-      }
-      #scenery-back {
-        bottom: 24vh !important;
-      }
-      .bush {
-        bottom: 24vh !important;
-      }
-      .grass-blade {
-        bottom: 24.5vh !important;
-      }
+    /* --- УНИВЕРСАЛЬНЫЕ ПРОПОРЦИИ ДЛЯ ТЕЛЕФОНА И НОУТБУКА --- */
+    #ground {
+      height: 25vh !important; /* Земля всегда ровно 1/4 высоты экрана */
+    }
+    #scenery-back {
+      bottom: 24.5vh !important;
+    }
+    .bush {
+      bottom: 24.5vh !important;
+    }
+    .grass-blade {
+      bottom: 24.8vh !important;
+    }
+    .flower {
+      bottom: 21vh !important; /* Цветы строго на траве, не в небе */
+    }
 
-      /* 2. Опускаем цветы прямо на линию травы (на уровень 22vh от низа экрана) */
-      .flower {
-        bottom: 22vh !important;
-        transform: scale(0.85);
-      }
-
-      /* 3. Ставим Aereis ровно на траву (16vh от низа экрана) */
-      #pet-container {
-        width: 240px !important;
-        height: 240px !important;
-        bottom: 16vh !important;
-      }
-      #pet-container.flying {
-        bottom: 36vh !important;
-      }
-
-      /* 4. Аккуратные кнопки сверху и снизу */
-      #status {
-        top: 8px;
-        left: 10px;
-        font-size: 11px;
-        padding: 5px 12px;
-      }
-      #bg-controls {
-        top: 8px;
-        right: 10px;
-        padding: 4px 8px;
-        gap: 4px;
-      }
-      #bg-controls button {
-        font-size: 11px;
-        padding: 4px 8px;
-      }
-      #controls {
-        bottom: 6px;
-        padding: 5px 10px;
-        gap: 6px;
-      }
-      #controls button {
-        font-size: 11px;
-        padding: 5px 9px;
-      }
+    /* Размер персонажа подстраивается под высоту экрана (52vh), чтобы никогда не обрезался сверху */
+    #pet-container {
+      width: 52vh !important;
+      height: 52vh !important;
+      bottom: 15vh !important; /* Лапы стоят уверенно в траве */
+    }
+    #pet-container.flying {
+      bottom: 36vh !important; /* В полете не улетает за верхний край экрана */
     }
 
 
