@@ -1065,118 +1065,65 @@
                 transform: translate(28px, -75px) scale(1.3) rotate(12deg);
             }
         }
-    /* --- УНИВЕРСАЛЬНЫЕ ПРОПОРЦИИ ДЛЯ ТЕЛЕФОНА И НОУТБУКА --- */
-    #ground {
-      height: 25vh !important; /* Земля всегда ровно 1/4 высоты экрана */
+    /* --- УНИВЕРСАЛЬНАЯ АДАПТАЦИЯ ДЛЯ ТЕЛЕФОНА (земля ровно в 1/4 экрана) --- */
+    @media (max-width: 950px) and (orientation: landscape), (max-height: 550px) {
+      /* 1. Земля строго 25% высоты экрана (1/4) */
+      #ground {
+        height: 25vh !important;
+      }
+      #scenery-back {
+        bottom: 24vh !important;
+      }
+      .bush {
+        bottom: 24vh !important;
+      }
+      .grass-blade {
+        bottom: 24.5vh !important;
+      }
+
+      /* 2. Опускаем цветы прямо на линию травы (на уровень 22vh от низа экрана) */
+      .flower {
+        bottom: 22vh !important;
+        transform: scale(0.85);
+      }
+
+      /* 3. Ставим Aereis ровно на траву (16vh от низа экрана) */
+      #pet-container {
+        width: 240px !important;
+        height: 240px !important;
+        bottom: 16vh !important;
+      }
+      #pet-container.flying {
+        bottom: 36vh !important;
+      }
+
+      /* 4. Аккуратные кнопки сверху и снизу */
+      #status {
+        top: 8px;
+        left: 10px;
+        font-size: 11px;
+        padding: 5px 12px;
+      }
+      #bg-controls {
+        top: 8px;
+        right: 10px;
+        padding: 4px 8px;
+        gap: 4px;
+      }
+      #bg-controls button {
+        font-size: 11px;
+        padding: 4px 8px;
+      }
+      #controls {
+        bottom: 6px;
+        padding: 5px 10px;
+        gap: 6px;
+      }
+      #controls button {
+        font-size: 11px;
+        padding: 5px 9px;
+      }
     }
-    #scenery-back {
-      bottom: 24.5vh !important;
-    }
-    .bush {
-      bottom: 24.5vh !important;
-    }
-    .grass-blade {
-      bottom: 24.8vh !important;
-    }
-    .flower {
-      bottom: 21vh !important; /* Цветы строго на траве, не в небе */
-    }
-
-    /* Размер персонажа подстраивается под высоту экрана (52vh), чтобы никогда не обрезался сверху */
-    #pet-container {
-      width: 52vh !important;
-      height: 52vh !important;
-      bottom: 15vh !important; /* Лапы стоят уверенно в траве */
-    }
-    #pet-container.flying {
-      bottom: 36vh !important; /* В полете не улетает за верхний край экрана */
-    }
-
-
-    </style>
-</head>
-
-<body class="bg-night">
-    <div id="sky-layer">
-        <div id="sun"></div>
-        <div id="moon"></div>
-    </div>
-
-    <div id="scenery-back">
-        <div class="mountain" style="left: -5%; border-width: 0 180px 150px 180px;"></div>
-        <div class="mountain" style="left: 22%; border-width: 0 240px 210px 240px;"></div>
-        <div class="mountain" style="right: -5%; border-width: 0 210px 180px 210px;"></div>
-    </div>
-
-    <div id="ground"></div>
-
-    <div id="bg-controls">
-        <button onclick="setBg('bg-night')">🌙 Ночь</button>
-        <button onclick="setBg('bg-evening')">🌅 Вечер</button>
-        <button onclick="setBg('bg-day')">☀️ День</button>
-        <button id="sound-btn" onclick="toggleAmbience()">🔇 Звук: Выкл</button>
-    </div>
-
-
-    <div id="status">Состояние: Отдыхает (погладь меня!)</div>
-
-    <div id="pet-container">
-        <div id="pet-rig">
-            <div id="pet-hitbox"></div>
-
-            <!-- 1. ДАЛЬНЕЕ КРЫЛО -->
-            <img src="wing_back.png" class="layer wing-back back-shadow" onerror="this.style.display='none'">
-
-            <!-- 2. ДАЛЬНИЕ ЛАПЫ (стоячие / сидячие / лежачие) -->
-            <img src="leg_bl.png" class="layer leg-bl legs-stand back-shadow" onerror="this.style.display='none'">
-            <img src="leg_fl.png" class="layer leg-fl legs-stand back-shadow" onerror="this.style.display='none'">
-            <img src="leg_sit_bl.png" class="layer legs-sit back-shadow" onerror="this.style.display='none'">
-            <img src="leg_sit_fl.png" class="layer legs-sit back-shadow" onerror="this.style.display='none'">
-            <img src="leg_lie_bl.png" class="layer legs-lie back-shadow" onerror="this.style.display='none'">
-            <img src="leg_lie_fl.png" class="layer legs-lie back-shadow" onerror="this.style.display='none'">
-
-
-            <!-- 3. ХВОСТ -->
-            <div class="layer tail-group">
-                <img src="tail.png" class="layer" onerror="this.style.display='none'">
-                <img src="tail_feather_1.png" class="layer" onerror="this.style.display='none'">
-                <img src="tail_feather_2.png" class="layer" onerror="this.style.display='none'">
-                <img src="tail_feather_3.png" class="layer" onerror="this.style.display='none'">
-                <img src="tail_feather_4.png" class="layer" onerror="this.style.display='none'">
-                <img src="tail_feather_5.png" class="layer" onerror="this.style.display='none'">
-                <img src="tail_feather_6.png" class="layer" onerror="this.style.display='none'">
-            </div>
-
-            <!-- 4. ТЕЛО -->
-            <img src="body.png" class="layer" onerror="this.style.display='none'">
-            <!-- 6. ШЕЯ И ГОЛОВА (вместе опускаются при лежании) -->
-            <div id="neck-head-group">
-                <img src="neck.png" class="layer" onerror="this.style.display='none'">
-
-                <div id="head-group">
-                    <img src="head_wing_2.png" class="layer head-detail" onerror="this.style.display='none'">
-                    <img src="head.png" class="layer" onerror="this.style.display='none'">
-                    <img id="closed-eyes" src="eyes_closed.png" class="layer" style="opacity: 0;"
-                        onerror="this.style.display='none'">
-                    <img id="cute-eyes" src="eyes_cute.png" class="layer" style="opacity: 0;"
-                        onerror="this.style.display='none'">
-                    <img src="ear.png" class="layer head-detail" onerror="this.style.display='none'">
-                    <img src="head_wing_1.png" class="layer head-detail" onerror="this.style.display='none'">
-                    <img src="halo.png" class="layer halo" onerror="this.style.display='none'">
-                </div>
-            </div>
-            <!-- 7. БЛИЖНЕЕ КРЫЛО -->
-            <img src="wing_front.png" class="layer wing-front" onerror="this.style.display='none'">
-
-
-            <!-- 5. БЛИЖНИЕ ЛАПЫ -->
-            <img src="leg_br.png" class="layer leg-br legs-stand" onerror="this.style.display='none'">
-            <img src="leg_fr.png" class="layer leg-fr legs-stand" onerror="this.style.display='none'">
-            <img src="leg_sit_br.png" class="layer legs-sit" onerror="this.style.display='none'">
-            <img src="leg_sit_fr.png" class="layer legs-sit" onerror="this.style.display='none'">
-            <img src="leg_lie_br.png" class="layer legs-lie" onerror="this.style.display='none'">
-            <img src="leg_lie_fr.png" class="layer legs-lie" onerror="this.style.display='none'">
-
 
 
 
