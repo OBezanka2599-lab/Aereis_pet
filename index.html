@@ -1063,30 +1063,30 @@
                 transform: translate(28px, -75px) scale(1.3) rotate(12deg);
             }
         }
-            /* --- АДАПТАЦИЯ ПОД ТЕЛЕФОН В ГОРИЗОНТАЛЬНОМ ПОЛОЖЕНИИ (высота экрана < 500px) --- */
+       /* --- АДАПТАЦИЯ ПОД ТЕЛЕФОН В ГОРИЗОНТАЛЬНОМ ПОЛОЖЕНИИ (высота экрана < 500px) --- */
     @media (max-height: 500px) {
       /* Делаем поляну ниже (110px вместо 260px), чтобы хватило места для неба и полета */
       #ground {
-        height: 50px !important;
+        height: 110px !important;
       }
       #scenery-back {
-        bottom: 81px !important;
+        bottom: 105px !important;
       }
       .bush {
-        bottom: 52px !important;
+        bottom: 106px !important;
       }
       .grass-blade {
-        bottom: 53px !important;
+        bottom: 107px !important;
       }
       .flower {
-        transform: translateY(54px) scale(0.8); /* Опускаем цветы на новую высоту травы */
+        transform: translateY(145px) scale(0.8); /* Опускаем цветы на новую высоту травы */
       }
 
       /* Уменьшаем размер Aereis до 250px и ставим его на траву */
       #pet-container {
-        width: 240px !important;
-        height: 240px !important;
-        bottom: 51px !important;
+        width: 250px !important;
+        height: 250px !important;
+        bottom: 82px !important;
       }
       #pet-container.flying {
         bottom: 155px !important;
