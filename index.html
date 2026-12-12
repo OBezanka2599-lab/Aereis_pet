@@ -400,40 +400,32 @@
             pointer-events: none;
         }
 
-        /* --- ПОЗА СИДЯ --- */
-        #pet-container.sitting #pet-rig {
-            transform: translateY(26px) rotate(-24deg) !important;
-        }
+          /* --- ПОЗА СИДЯ (в процентах — не ломается на телефоне) --- */
+    #pet-container.sitting #pet-rig { transform: translateY(5.8%) rotate(-24deg) !important; }
+    #pet-container.sitting .legs-stand { opacity: 0; }
+    #pet-container.sitting .legs-sit { opacity: 1; }
+    #pet-container.sitting .tail-group {
+      animation: none !important;
+      transform: rotate(24deg) translateY(-2.2%) !important;
+    }
+    #pet-container.sitting #head-group {
+      transform: rotate(28deg) !important;
+    }
 
-        #pet-container.sitting .tail-group {
-            animation: none !important;
-            transform: rotate(24deg) translateY(-10px) !important;
-        }
-
-        #pet-container.sitting #head-group {
-            transform: rotate(28deg) !important;
-            /* Выравнивает взгляд прямо вперед */
-        }
-
-        /* --- ПОЗА ЛЕЖА --- */
-        #pet-container.lying #pet-rig {
-            transform: translateY(38px) rotate(0deg) !important;
-        }
-
-        #pet-container.lying .tail-group {
-            animation: none !important;
-            transform: rotate(8deg) translateY(-6px) !important;
-        }
-
-        #pet-container.lying #neck-head-group {
-            transform: rotate(14deg) translateY(4px) !important;
-            /* Грива не проваливается под пол */
-        }
-
-        #pet-container.lying #head-group {
-            transform: rotate(-10deg) !important;
-            /* Голова аккуратно лежит на уровне лап */
-        }
+    /* --- ПОЗА ЛЕЖА (в процентах) --- */
+    #pet-container.lying #pet-rig { transform: translateY(8.4%) rotate(0deg) !important; }
+    #pet-container.lying .legs-stand { opacity: 0; }
+    #pet-container.lying .legs-lie { opacity: 1; }
+    #pet-container.lying .tail-group {
+      animation: none !important;
+      transform: rotate(8deg) translateY(-1.3%) !important;
+    }
+    #pet-container.lying #neck-head-group {
+      transform: rotate(14deg) translateY(0.9%) !important;
+    }
+    #pet-container.lying #head-group {
+      transform: rotate(-10deg) !important;
+    }
 
 
         /* Поднимаем хвост при сидении, чтобы он лежал ровно по земле */
@@ -1266,14 +1258,16 @@
                 statusText.textContent = 'Состояние: Парит в воздухе ✨';
             } else {
                 pet.style.bottom = '95px';
-                if (state === 'sitting') {
-                    pet.classList.add('sitting');
-                    petRig.style.transform = 'translateY(36px) rotate(-34deg)';
-                    statusText.textContent = 'Состояние: Сидит';
-                } else if (state === 'lying') {
-                    pet.classList.add('lying');
-                    petRig.style.transform = 'translateY(38px) rotate(0deg)';
-                    statusText.textContent = 'Состояние: Лежит и отдыхает';
+                        if (state === 'sitting') {
+          pet.classList.add('sitting');
+          petRig.style.transform = 'translateY(5.8%) rotate(-24deg)';
+          statusText.textContent = 'Состояние: Сидит';
+        } else if (state === 'lying') {
+          pet.classList.add('lying');
+          petRig.style.transform = 'translateY(8.4%) rotate(0deg)';
+          statusText.textContent = 'Состояние: Лежит и дремлет';
+        }
+
                 } else if (state === 'walking') {
                     pet.classList.add('walking');
                     petRig.style.transform = 'translateY(0px) rotate(0deg)';
